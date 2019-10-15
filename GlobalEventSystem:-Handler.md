@@ -44,7 +44,7 @@ class SomeMonoBehaviour : MonoBehaviour
         => EventAggregator.RemoveHandler(SomeEventHandler);
 } 
 ```
-Такой подход гораздо более интуитивный и не требует большого кол-ва времени для его реализации. Более того, такой подход является более безопасным с точки зрения логики приложения, поскольку, если объект который содержит в себе метод, являющийся обработчиком будет уничтожен, то будет выброшено исключение, таким образом  не позволяя вызывать методы уничтоженных объектов. Хотя если такое поведение задумано и разрешено разработчиком то он может более тонко настроить это поведение с помощью атрибута EventHandler и его поля InvocationConvention.
+Такой подход гораздо более интуитивный и не требует большого кол-ва времени для его реализации. Более того, такой подход является более безопасным с точки зрения логики приложения, поскольку, если объект который содержит в себе метод, являющийся обработчиком будет уничтожен, то будет выброшено исключение, таким образом  не позволяя вызывать методы уничтоженных объектов. Хотя если такое поведение задумано и разрешено разработчиком то он может более тонко настроить это поведение с помощью атрибута EventHandler и его поля InvocationPolicy.
 
 Используем предыдущий пример для демонстрации этого поведения. Предположим что разработчик создавший компонент `SomeMonoBehaviour` забыл реализовать удаление обработчика в `OnDisable`.
 ```csharp
@@ -63,7 +63,7 @@ var gameObject = new GameObject().AddComponent<SomeMonoBehaviour>();
 Object.DestroyImmediate(gameObject);
 EventAggregator.Event(new SomeEvent());
 ```
-Для того чтобы разрешить вызвать методы из уничтоженных объектов можно использовать атрибут `EventHandlerAttribute` и его поле InvocationConvention тип которого это перечисление с 3 возможными значениями:
+Для того чтобы разрешить вызвать методы из уничтоженных объектов можно использовать атрибут `EventHandlerAttribute` и его поле InvocationPolicyтип которого это перечисление с 3 возможными значениями:
 1. `PreventInvocationFromDestroyedObject` _(default)_ - При попытке вызывать метод у уничтоженного объекта будет выброшено исключение
 2. `AllowInvocationFromDestroyedObjectButLogWarning` - Разрешает вызывать метод у уничтоженного объекта, но будет записан лог.
 3. `AllowInvocationFromDestroyedObject` - Разрешает вызывать метод у уничтоженного объекта
@@ -75,7 +75,7 @@ class SomeMonoBehaviour : MonoBehaviour
     private void SomeEventHandler(SomeEvent arg)
         => printf($"Hello from handler. Arg: {arg}");
 
-    [EventHandler(InvocationConvention.AllowInvocationFromDestroyedObject)]
+    [EventHandler(InvocationPolicy.AllowInvocationFromDestroyedObject)]
     private void OnEnable()
         => EventAggregator.AddHandler(SomeEventHandler);
 } 
