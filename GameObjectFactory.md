@@ -29,3 +29,41 @@ var oneInstanceToTransfrom = factory.Build<Transfron>();
 // Создастся 10 объектов с именем "Created by Factory" и из каждого объекта будет получен компонент `Transfrom`
 var tenInstanceToTransfrom = factory.Build<Transfron>(10); 
 ``` 
+
+## Возможности фабрик
+Любая фабрика основана на специальном конвейере для GameObject`ов (`GameObjectPipeline`), конвейер это просто множество элементов конвейера (`IPipelineElement`), которые имеют только один метод: `void Execute(GameObject gameObject)`, реализация которого задает поведение этого элемента.
+Всего элементов конвейера 7:
+- SetTag - Устанавливает тэг для всех новых объектов
+- SetName - Устанавливает имя для всех новых объектов
+- SetLayer - Устанавливает слой для всех новых объектов
+- SetParent - Устанавливает родителя для всех новых объектов
+- AddComponent<T> - Добавляет компонент на все новых объекты
+- MissingComponent<T> - Требует наличия компонента на всех новых объектах, иначе добавляет их сам
+##### В разработке
+- CustomElement - Пользовательская часть конвейера (задается функцией)
+- Positon
+- Rotation
+- Scale
+
+## Примеры использования
+### Быстрое и удобное конфигурирование объекта
+```csharp
+GameObject container = GameObjectFactory.New()
+    .SetParent(root).
+    .SetName("Container")
+    .SetTag(Tags.Container)
+    .AddComponent<Grid>()
+    .AddComponent<ContainerController>()
+    .Custom(go=>ContainerDispatcher.Add(go));
+    .Build()
+```
+
+### Быстрое и удобное конфигурирование множества объектов
+```csharp
+Particle particles = GameObjectFactory.New()
+    .SetParent(particlesContainer).
+    .SetLayer("Effects")
+    .AddComponent<Particle>()
+    .AddComponent<TransferScript>()
+    .Build<Particle>(10, (consignment,p) => p.SetNumber(consignment.Count))
+```
