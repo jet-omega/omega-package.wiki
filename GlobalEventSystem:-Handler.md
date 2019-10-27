@@ -72,10 +72,10 @@ EventAggregator.Event(new SomeEvent());
 ```csharp
 class SomeMonoBehaviour : MonoBehaviour
 {
+    [EventHandler(InvocationPolicy.AllowInvocationFromDestroyedObject)]
     private void SomeEventHandler(SomeEvent arg)
         => printf($"Hello from handler. Arg: {arg}");
 
-    [EventHandler(InvocationPolicy.AllowInvocationFromDestroyedObject)]
     private void OnEnable()
         => EventAggregator.AddHandler(SomeEventHandler);
 } 
